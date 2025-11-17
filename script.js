@@ -35,14 +35,17 @@ function createApp() {
             } else {
                 this.darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
             }
-            document.documentElement.classList.toggle('dark', this.darkMode);
+            this.updateDarkModeUI(this.darkMode);
         },
 
-        watch: {
-            darkMode(newValue) {
-                localStorage.setItem('textUtilityKit-darkMode', JSON.stringify(newValue));
-                document.documentElement.classList.toggle('dark', newValue);
-            }
+        updateDarkMode(event) {
+            this.darkMode = event.target.checked;
+            this.updateDarkModeUI(this.darkMode);
+        },
+
+        updateDarkModeUI(newValue) {
+            localStorage.setItem('textUtilityKit-darkMode', JSON.stringify(newValue));
+            document.documentElement.classList.toggle('dark', newValue);
         },
 
         // ============ BASE64 TOOL FUNCTIONS ============
