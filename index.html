@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" :class="{ 'dark': darkMode }">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -67,11 +67,26 @@
                     <p class="text-gray-600 dark:text-gray-300 mb-6">Convert text to Base64 encoding or decode Base64
                         back to text.</p>
 
-                    <div class="grid md:grid-cols-2 gap-6">
+                    <div class="grid md:grid-cols-2 gap-6 items-start">
                         <div class="space-y-4">
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Input Text</label>
-                            <textarea v-model="base64.input" placeholder="Enter text to encode or Base64 to decode..."
-                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+                            <div class="relative">
+                                <textarea v-model="base64.input"
+                                    placeholder="Enter text to encode or Base64 to decode..."
+                                    class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+                                <div class="absolute top-2 right-2">
+                                    <button @click="copyInput('base64')" :disabled="!base64.input.trim()" :class="{
+                                            'p-1 rounded transition-colors duration-200 disabled:opacity-50': true,
+                                            'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300': !base64.inputCopied,
+                                            'bg-green-500 text-white': base64.inputCopied
+                                        }">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
 
                             <div class="flex space-x-3">
                                 <button @click="base64Encode" :disabled="!base64.input.trim()"
@@ -86,16 +101,24 @@
                         </div>
 
                         <div class="space-y-4">
-                            <div class="flex justify-between items-center">
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
-                                <button @click="copyOutput('base64')" :disabled="!base64.output"
-                                    class="text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium py-1 px-3 rounded transition-colors duration-200 disabled:opacity-50">
-                                    {{ base64.copyFeedback || 'Copy' }}
-                                </button>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
+                            <div class="relative">
+                                <textarea v-model="base64.output" readonly
+                                    placeholder="Encoded/decoded result will appear here..."
+                                    class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
+                                <div class="absolute top-2 right-2">
+                                    <button @click="copyOutput('base64')" :disabled="!base64.output" :class="{
+                                            'p-1 rounded transition-colors duration-200 disabled:opacity-50': true,
+                                            'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300': !base64.outputCopied,
+                                            'bg-green-500 text-white': base64.outputCopied
+                                        }">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
-                            <textarea v-model="base64.output" readonly
-                                placeholder="Encoded/decoded result will appear here..."
-                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
 
                             <button @click="clearTool('base64')"
                                 class="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
@@ -114,11 +137,25 @@
                     <p class="text-gray-600 dark:text-gray-300 mb-6">Encode text for use in URLs or decode URL-encoded
                         strings.</p>
 
-                    <div class="grid md:grid-cols-2 gap-6">
+                    <div class="grid md:grid-cols-2 gap-6 items-start">
                         <div class="space-y-4">
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Input Text</label>
-                            <textarea v-model="url.input" placeholder="Enter text to encode or URL to decode..."
-                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+                            <div class="relative">
+                                <textarea v-model="url.input" placeholder="Enter text to encode or URL to decode..."
+                                    class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+                                <div class="absolute top-2 right-2">
+                                    <button @click="copyInput('url')" :disabled="!url.input.trim()" :class="{
+                                            'p-1 rounded transition-colors duration-200 disabled:opacity-50': true,
+                                            'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300': !url.inputCopied,
+                                            'bg-green-500 text-white': url.inputCopied
+                                        }">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
 
                             <div class="flex space-x-3">
                                 <button @click="urlEncode" :disabled="!url.input.trim()"
@@ -133,16 +170,24 @@
                         </div>
 
                         <div class="space-y-4">
-                            <div class="flex justify-between items-center">
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
-                                <button @click="copyOutput('url')" :disabled="!url.output"
-                                    class="text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium py-1 px-3 rounded transition-colors duration-200 disabled:opacity-50">
-                                    {{ url.copyFeedback || 'Copy' }}
-                                </button>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
+                            <div class="relative">
+                                <textarea v-model="url.output" readonly
+                                    placeholder="Encoded/decoded result will appear here..."
+                                    class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
+                                <div class="absolute top-2 right-2">
+                                    <button @click="copyOutput('url')" :disabled="!url.output" :class="{
+                                            'p-1 rounded transition-colors duration-200 disabled:opacity-50': true,
+                                            'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300': !url.outputCopied,
+                                            'bg-green-500 text-white': url.outputCopied
+                                        }">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
-                            <textarea v-model="url.output" readonly
-                                placeholder="Encoded/decoded result will appear here..."
-                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
 
                             <button @click="clearTool('url')"
                                 class="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
@@ -161,12 +206,26 @@
                     <p class="text-gray-600 dark:text-gray-300 mb-6">Convert special characters to HTML entities or
                         decode them back.</p>
 
-                    <div class="grid md:grid-cols-2 gap-6">
+                    <div class="grid md:grid-cols-2 gap-6 items-start">
                         <div class="space-y-4">
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Input Text</label>
-                            <textarea v-model="html.input"
-                                placeholder="Enter text to encode or HTML entities to decode..."
-                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+                            <div class="relative">
+                                <textarea v-model="html.input"
+                                    placeholder="Enter text to encode or HTML entities to decode..."
+                                    class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+                                <div class="absolute top-2 right-2">
+                                    <button @click="copyInput('html')" :disabled="!html.input.trim()" :class="{
+                                            'p-1 rounded transition-colors duration-200 disabled:opacity-50': true,
+                                            'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300': !html.inputCopied,
+                                            'bg-green-500 text-white': html.inputCopied
+                                        }">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
 
                             <div class="flex space-x-3">
                                 <button @click="htmlEncode" :disabled="!html.input.trim()"
@@ -181,16 +240,24 @@
                         </div>
 
                         <div class="space-y-4">
-                            <div class="flex justify-between items-center">
-                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
-                                <button @click="copyOutput('html')" :disabled="!html.output"
-                                    class="text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium py-1 px-3 rounded transition-colors duration-200 disabled:opacity-50">
-                                    {{ html.copyFeedback || 'Copy' }}
-                                </button>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
+                            <div class="relative">
+                                <textarea v-model="html.output" readonly
+                                    placeholder="Encoded/decoded result will appear here..."
+                                    class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
+                                <div class="absolute top-2 right-2">
+                                    <button @click="copyOutput('html')" :disabled="!html.output" :class="{
+                                            'p-1 rounded transition-colors duration-200 disabled:opacity-50': true,
+                                            'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300': !html.outputCopied,
+                                            'bg-green-500 text-white': html.outputCopied
+                                        }">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
-                            <textarea v-model="html.output" readonly
-                                placeholder="Encoded/decoded result will appear here..."
-                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
 
                             <button @click="clearTool('html')"
                                 class="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">

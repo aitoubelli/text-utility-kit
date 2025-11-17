@@ -7,21 +7,24 @@ function createApp() {
         base64: {
             input: '',
             output: '',
-            copyFeedback: ''
+            inputCopied: false,
+            outputCopied: false
         },
 
         // URL tool data
         url: {
             input: '',
             output: '',
-            copyFeedback: ''
+            inputCopied: false,
+            outputCopied: false
         },
 
         // HTML entities tool data
         html: {
             input: '',
             output: '',
-            copyFeedback: ''
+            inputCopied: false,
+            outputCopied: false
         },
 
         // Dark mode initialization and persistence
@@ -32,11 +35,13 @@ function createApp() {
             } else {
                 this.darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
             }
+            document.documentElement.classList.toggle('dark', this.darkMode);
         },
 
         watch: {
             darkMode(newValue) {
                 localStorage.setItem('textUtilityKit-darkMode', JSON.stringify(newValue));
+                document.documentElement.classList.toggle('dark', newValue);
             }
         },
 
@@ -148,28 +153,45 @@ function createApp() {
         },
 
         // ============ UTILITY FUNCTIONS ============
+        copyInput(toolName) {
+            const tool = this[toolName];
+
+            if (!tool.input.trim()) {
+                return;
+            }
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(tool.input).then(() => {
+                    tool.inputCopied = true;
+                    setTimeout(() => { tool.inputCopied = false; }, 1000);
+                }).catch(() => {
+                    this.fallbackCopyTextToClipboard(tool.input, toolName, true);
+                });
+            } else {
+                this.fallbackCopyTextToClipboard(tool.input, toolName, true);
+            }
+        },
+
         copyOutput(toolName) {
             const tool = this[toolName];
 
             if (!tool.output) {
-                tool.copyFeedback = 'No content';
-                this.resetCopyFeedback(toolName);
                 return;
             }
 
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(tool.output).then(() => {
-                    tool.copyFeedback = 'Copied!';
-                    this.resetCopyFeedback(toolName);
+                    tool.outputCopied = true;
+                    setTimeout(() => { tool.outputCopied = false; }, 1000);
                 }).catch(() => {
-                    this.fallbackCopyTextToClipboard(tool.output, toolName);
+                    this.fallbackCopyTextToClipboard(tool.output, toolName, false);
                 });
             } else {
-                this.fallbackCopyTextToClipboard(tool.output, toolName);
+                this.fallbackCopyTextToClipboard(tool.output, toolName, false);
             }
         },
 
-        fallbackCopyTextToClipboard(text, toolName) {
+        fallbackCopyTextToClipboard(text, toolName, isInput = false) {
             const tool = this[toolName];
 
             const textArea = document.createElement('textarea');
@@ -185,26 +207,19 @@ function createApp() {
             try {
                 const successful = document.execCommand('copy');
                 if (successful) {
-                    tool.copyFeedback = 'Copied!';
-                } else {
-                    tool.copyFeedback = 'Copy failed';
+                    if (isInput) {
+                        tool.inputCopied = true;
+                        setTimeout(() => { tool.inputCopied = false; }, 1000);
+                    } else {
+                        tool.outputCopied = true;
+                        setTimeout(() => { tool.outputCopied = false; }, 1000);
+                    }
                 }
             } catch (err) {
-                tool.copyFeedback = 'Copy failed';
                 console.error('Fallback: Oops, unable to copy', err);
             }
 
             document.body.removeChild(textArea);
-            this.resetCopyFeedback(toolName);
-        },
-
-        resetCopyFeedback(toolName) {
-            setTimeout(() => {
-                const tool = this[toolName];
-                if (tool) {
-                    tool.copyFeedback = '';
-                }
-            }, 2000);
         },
 
         clearTool(toolName) {
@@ -212,7 +227,8 @@ function createApp() {
             if (tool) {
                 tool.input = '';
                 tool.output = '';
-                tool.copyFeedback = '';
+                tool.inputCopied = false;
+                tool.outputCopied = false;
             }
         }
     };
