@@ -7,7 +7,7 @@
     <title>Text Utility Kit</title>
     <script>
         const saved = localStorage.getItem('textUtilityKit-darkMode');
-        const darkMode = saved !== null ? JSON.parse(saved) : true;
+        const darkMode = saved !== null ? JSON.parse(saved) : false;
         if (darkMode) {
             document.documentElement.classList.add('dark');
         }
