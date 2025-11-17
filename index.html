@@ -1,14 +1,218 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" :class="{ 'dark': darkMode }">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Text Utility Kit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/petite-vue@0.2.2/dist/petite-vue.iife.js" defer></script>
+    <script src="script.js" defer></script>
 </head>
 
-<body>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <div v-scope="createApp()" class="min-h-screen">
+        <!--header-->
+        <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-6">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Text Utility Kit</h1>
+                        <p class="text-gray-600 dark:text-gray-300 mt-1">Essential text encoding and decoding tools</p>
+                    </div>
 
+                    <div class="flex items-center space-x-3">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Dark Mode</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" v-model="darkMode" class="sr-only peer">
+                            <div
+                                class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!--/header-->
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!--nav-->
+            <nav class="flex space-x-1 mb-8 bg-gray-200 dark:bg-gray-800 p-1 rounded-lg w-fit">
+                <button @click="activeTab = 'base64'" :class="{
+                        'bg-blue-500 text-white shadow-md': activeTab === 'base64',
+                        'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white': activeTab !== 'base64'
+                    }" class="px-6 py-2 rounded-md font-medium transition-all duration-200">
+                    Base64
+                </button>
+                <button @click="activeTab = 'url'" :class="{
+                        'bg-blue-500 text-white shadow-md': activeTab === 'url',
+                        'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white': activeTab !== 'url'
+                    }" class="px-6 py-2 rounded-md font-medium transition-all duration-200">
+                    URL
+                </button>
+                <button @click="activeTab = 'html'" :class="{
+                        'bg-blue-500 text-white shadow-md': activeTab === 'html',
+                        'text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white': activeTab !== 'html'
+                    }" class="px-6 py-2 rounded-md font-medium transition-all duration-200">
+                    HTML Entities
+                </button>
+            </nav>
+            <!--/nav-->
+
+            <!--base64-tool-->
+            <section v-show="activeTab === 'base64'" class="tool-panel">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Base64 Encoder/Decoder</h2>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">Convert text to Base64 encoding or decode Base64
+                        back to text.</p>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Input Text</label>
+                            <textarea v-model="base64.input" placeholder="Enter text to encode or Base64 to decode..."
+                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+
+                            <div class="flex space-x-3">
+                                <button @click="base64Encode" :disabled="!base64.input.trim()"
+                                    class="flex-1 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Encode to Base64
+                                </button>
+                                <button @click="base64Decode" :disabled="!base64.input.trim()"
+                                    class="flex-1 bg-green-500 hover:bg-green-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Decode from Base64
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
+                                <button @click="copyOutput('base64')" :disabled="!base64.output"
+                                    class="text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium py-1 px-3 rounded transition-colors duration-200 disabled:opacity-50">
+                                    {{ base64.copyFeedback || 'Copy' }}
+                                </button>
+                            </div>
+                            <textarea v-model="base64.output" readonly
+                                placeholder="Encoded/decoded result will appear here..."
+                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
+
+                            <button @click="clearTool('base64')"
+                                class="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!--/base64-tool-->
+
+            <!--url-tool-->
+            <section v-show="activeTab === 'url'" class="tool-panel">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">URL Encoder/Decoder</h2>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">Encode text for use in URLs or decode URL-encoded
+                        strings.</p>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Input Text</label>
+                            <textarea v-model="url.input" placeholder="Enter text to encode or URL to decode..."
+                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+
+                            <div class="flex space-x-3">
+                                <button @click="urlEncode" :disabled="!url.input.trim()"
+                                    class="flex-1 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Encode for URL
+                                </button>
+                                <button @click="urlDecode" :disabled="!url.input.trim()"
+                                    class="flex-1 bg-green-500 hover:bg-green-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Decode from URL
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
+                                <button @click="copyOutput('url')" :disabled="!url.output"
+                                    class="text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium py-1 px-3 rounded transition-colors duration-200 disabled:opacity-50">
+                                    {{ url.copyFeedback || 'Copy' }}
+                                </button>
+                            </div>
+                            <textarea v-model="url.output" readonly
+                                placeholder="Encoded/decoded result will appear here..."
+                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
+
+                            <button @click="clearTool('url')"
+                                class="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!--/url-tool-->
+
+            <!--html-tool-->
+            <section v-show="activeTab === 'html'" class="tool-panel">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">HTML Entities Encoder/Decoder</h2>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">Convert special characters to HTML entities or
+                        decode them back.</p>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Input Text</label>
+                            <textarea v-model="html.input"
+                                placeholder="Enter text to encode or HTML entities to decode..."
+                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+
+                            <div class="flex space-x-3">
+                                <button @click="htmlEncode" :disabled="!html.input.trim()"
+                                    class="flex-1 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Encode to HTML Entities
+                                </button>
+                                <button @click="htmlDecode" :disabled="!html.input.trim()"
+                                    class="flex-1 bg-green-500 hover:bg-green-600 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Decode from HTML Entities
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Output</label>
+                                <button @click="copyOutput('html')" :disabled="!html.output"
+                                    class="text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium py-1 px-3 rounded transition-colors duration-200 disabled:opacity-50">
+                                    {{ html.copyFeedback || 'Copy' }}
+                                </button>
+                            </div>
+                            <textarea v-model="html.output" readonly
+                                placeholder="Encoded/decoded result will appear here..."
+                                class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg resize-none bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
+
+                            <button @click="clearTool('html')"
+                                class="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!--/html-tool-->
+        </main>
+
+        <!--footer-->
+        <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <p class="text-center text-gray-600 dark:text-gray-300">
+                    Built with ❤️ by Salah using Petite-Vue, Tailwind CSS, and vanilla JavaScript
+                </p>
+            </div>
+        </footer>
+        <!--/footer-->
+    </div>
 </body>
 
 </html>
