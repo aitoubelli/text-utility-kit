@@ -1,7 +1,12 @@
 function createApp() {
+    const loadDarkMode = () => {
+        const saved = localStorage.getItem('textUtilityKit-darkMode');
+        return saved !== null ? JSON.parse(saved) : true;
+    };
+
     return {
         activeTab: 'base64',
-        darkMode: false,
+        darkMode: loadDarkMode(),
 
         // Base64 tool data
         base64: {
@@ -29,12 +34,6 @@ function createApp() {
 
         // Dark mode initialization and persistence
         mounted() {
-            const savedDarkMode = localStorage.getItem('textUtilityKit-darkMode');
-            if (savedDarkMode !== null) {
-                this.darkMode = JSON.parse(savedDarkMode);
-            } else {
-                this.darkMode = true; // Default to dark mode
-            }
             this.updateDarkModeUI(this.darkMode);
         },
 
