@@ -33,7 +33,7 @@ function createApp() {
             if (savedDarkMode !== null) {
                 this.darkMode = JSON.parse(savedDarkMode);
             } else {
-                this.darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                this.darkMode = true; // Default to dark mode
             }
             this.updateDarkModeUI(this.darkMode);
         },
